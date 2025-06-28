@@ -29,12 +29,12 @@ class NextEventPlayer {
 }
 
 void main() {
-  String initialsOf(String name) =>
+  String initials(String name) =>
       NextEventPlayer(id: '', name: name, isConfirmed: true).initials;
 
   test('should return the first letter of the first and last names', () {
-    expect(initialsOf('Victor Brugnolo'), 'VB');
-    expect(initialsOf('Cristiano Ronaldo'), 'CR');
-    expect(initialsOf('Lionel Andrés Messi'), 'LM');
+    expect(initials('Victor Brugnolo'), 'VB');
+    expect(initials('Cristiano Ronaldo'), 'CR');
+    expect(initials('Lionel Andrés Messi'), 'LM');
   });
 }
