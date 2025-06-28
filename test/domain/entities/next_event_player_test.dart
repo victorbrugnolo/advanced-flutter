@@ -1,10 +1,9 @@
-import 'dart:math';
-
 import 'package:flutter_test/flutter_test.dart';
 
 class NextEventPlayer {
   final String id;
   final String name;
+  late final String initials;
   final String? photo;
   final String? position;
   final bool isConfirmed;
@@ -17,9 +16,11 @@ class NextEventPlayer {
     this.photo,
     this.position,
     this.confirmationDate,
-  });
+  }) {
+    initials = _getInitials();
+  }
 
-  String getInitials() {
+  String _getInitials() {
     final names = name.split(' ');
     final firstChar = names.first[0];
     final lastChar = names.last[0];
@@ -28,12 +29,12 @@ class NextEventPlayer {
 }
 
 void main() {
-  NextEventPlayer makeSut(String name) =>
-      NextEventPlayer(id: '', name: name, isConfirmed: true);
+  String initialsOf(String name) =>
+      NextEventPlayer(id: '', name: name, isConfirmed: true).initials;
 
   test('should return the first letter of the first and last names', () {
-    expect(makeSut('Victor Brugnolo').getInitials(), 'VB');
-    expect(makeSut('Cristiano Ronaldo').getInitials(), 'CR');
-    expect(makeSut('Lionel Andrés Messi').getInitials(), 'LM');
+    expect(initialsOf('Victor Brugnolo'), 'VB');
+    expect(initialsOf('Cristiano Ronaldo'), 'CR');
+    expect(initialsOf('Lionel Andrés Messi'), 'LM');
   });
 }
