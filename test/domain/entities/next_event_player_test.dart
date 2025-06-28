@@ -21,7 +21,7 @@ class NextEventPlayer {
   }
 
   String _getInitials() {
-    final names = name.toUpperCase().split(' ');
+    final names = name.toUpperCase().trim().split(' ');
     final firstChar = names.first.split('').firstOrNull ?? '-';
     final lastChar =
         names.last.split('').elementAtOrNull(names.length == 1 ? 1 : 0) ?? '';
@@ -53,5 +53,16 @@ void main() {
 
   test('should return "-" for empty names', () {
     expect(initials(''), '-');
+  });
+
+  test('should ignore extra whitespaces', () {
+    expect(initials('Cristiano Ronaldo '), 'CR');
+    expect(initials(' Cristiano Ronaldo'), 'CR');
+    expect(initials('Cristiano  Ronaldo'), 'CR');
+    expect(initials(' Cristiano  Ronaldo '), 'CR');
+    expect(initials(' Pedro '), 'PE');
+    expect(initials(' P '), 'P');
+    expect(initials(' '), '-');
+    expect(initials('  '), '-');
   });
 }
