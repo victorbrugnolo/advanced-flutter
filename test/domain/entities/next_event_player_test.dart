@@ -21,7 +21,7 @@ class NextEventPlayer {
   }
 
   String _getInitials() {
-    final names = name.split(' ');
+    final names = name.toUpperCase().split(' ');
     final firstChar = names.first[0];
     final lastChar = names.last[names.length == 1 ? 1 : 0];
     return '$firstChar$lastChar';
@@ -39,6 +39,12 @@ void main() {
   });
 
   test('should return the first and second letter of the first name', () {
-    expect(initials('Pedro'), 'Pe');
+    expect(initials('Pedro'), 'PE');
+  });
+
+  test('should convert initials to uppercase', () {
+    expect(initials('cristiano ronaldo'), 'CR');
+    expect(initials('lionel andrés messi'), 'LM');
+    expect(initials('pedro'), 'PE');
   });
 }
