@@ -23,7 +23,7 @@ class NextEventPlayer {
   String _getInitials() {
     final names = name.split(' ');
     final firstChar = names.first[0];
-    final lastChar = names.last[0];
+    final lastChar = names.last[names.length == 1 ? 1 : 0];
     return '$firstChar$lastChar';
   }
 }
@@ -36,5 +36,9 @@ void main() {
     expect(initials('Victor Brugnolo'), 'VB');
     expect(initials('Cristiano Ronaldo'), 'CR');
     expect(initials('Lionel Andrés Messi'), 'LM');
+  });
+
+  test('should return the first and second letter of the first name', () {
+    expect(initials('Pedro'), 'Pe');
   });
 }
