@@ -22,7 +22,7 @@ class NextEventPlayer {
 
   String _getInitials() {
     final names = name.toUpperCase().split(' ');
-    final firstChar = names.first[0];
+    final firstChar = names.first.split('').firstOrNull ?? '-';
     final lastChar =
         names.last.split('').elementAtOrNull(names.length == 1 ? 1 : 0) ?? '';
     return '$firstChar$lastChar';
@@ -49,5 +49,9 @@ void main() {
     expect(initials('lionel andrés messi'), 'LM');
     expect(initials('pedro'), 'PE');
     expect(initials('p'), 'P');
+  });
+
+  test('should return "-" for empty names', () {
+    expect(initials(''), '-');
   });
 }
