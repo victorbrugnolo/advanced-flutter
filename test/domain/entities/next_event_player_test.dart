@@ -21,7 +21,9 @@ class NextEventPlayer {
 
   String getInitials() {
     final names = name.split(' ');
-    return '${names[0][0]}${names[1][0]}';
+    final firstChar = names.first[0];
+    final lastChar = names.last[0];
+    return '$firstChar$lastChar';
   }
 }
 
@@ -32,7 +34,6 @@ void main() {
       name: 'Victor Brugnolo',
       isConfirmed: true,
     );
-
     expect(player.getInitials(), 'VB');
 
     final playerTwo = NextEventPlayer(
@@ -40,7 +41,13 @@ void main() {
       name: 'Cristiano Ronaldo',
       isConfirmed: true,
     );
-
     expect(playerTwo.getInitials(), 'CR');
+
+    final playerThree = NextEventPlayer(
+      id: '',
+      name: 'Lionel Andrés Messi',
+      isConfirmed: true,
+    );
+    expect(playerThree.getInitials(), 'LM');
   });
 }
