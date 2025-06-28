@@ -28,26 +28,12 @@ class NextEventPlayer {
 }
 
 void main() {
+  NextEventPlayer makeSut(String name) =>
+      NextEventPlayer(id: '', name: name, isConfirmed: true);
+
   test('should return the first letter of the first and last names', () {
-    final player = NextEventPlayer(
-      id: '',
-      name: 'Victor Brugnolo',
-      isConfirmed: true,
-    );
-    expect(player.getInitials(), 'VB');
-
-    final playerTwo = NextEventPlayer(
-      id: '',
-      name: 'Cristiano Ronaldo',
-      isConfirmed: true,
-    );
-    expect(playerTwo.getInitials(), 'CR');
-
-    final playerThree = NextEventPlayer(
-      id: '',
-      name: 'Lionel Andrés Messi',
-      isConfirmed: true,
-    );
-    expect(playerThree.getInitials(), 'LM');
+    expect(makeSut('Victor Brugnolo').getInitials(), 'VB');
+    expect(makeSut('Cristiano Ronaldo').getInitials(), 'CR');
+    expect(makeSut('Lionel Andrés Messi').getInitials(), 'LM');
   });
 }
