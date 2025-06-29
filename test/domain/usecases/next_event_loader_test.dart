@@ -28,10 +28,17 @@ class LoadNextEventMockRepository implements LoadNextEventRepository {
 }
 
 void main() {
+  late String groupId;
+  late LoadNextEventMockRepository repo;
+  late NextEventLoader sut;
+
+  setUp(() {
+    groupId = Random().nextInt(1000000).toString();
+    repo = LoadNextEventMockRepository();
+    sut = NextEventLoader(repository: repo);
+  });
+
   test('should load a event data from a repository', () async {
-    final groupId = Random().nextInt(1000000).toString();
-    final repo = LoadNextEventMockRepository();
-    final sut = NextEventLoader(repository: repo);
     await sut(groupId: groupId);
     expect(repo.groupId, groupId);
     expect(repo.callsCount, 1);
