@@ -12,10 +12,15 @@ class NextEventLoader {
   }
 }
 
-class LoadNextEventRepository {
+abstract class LoadNextEventRepository {
+  Future<void> loadNextEvent({required String groupId});
+}
+
+class LoadNextEventMockRepository implements LoadNextEventRepository {
   String? groupId;
   var callsCount = 0;
 
+  @override
   Future<void> loadNextEvent({required String groupId}) async {
     this.groupId = groupId;
     callsCount++;
@@ -25,7 +30,7 @@ class LoadNextEventRepository {
 void main() {
   test('should load a event data from a repository', () async {
     final groupId = Random().nextInt(1000000).toString();
-    final repo = LoadNextEventRepository();
+    final repo = LoadNextEventMockRepository();
     final sut = NextEventLoader(repository: repo);
     await sut(groupId: groupId);
     expect(repo.groupId, groupId);
