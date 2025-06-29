@@ -1,29 +1,44 @@
 import 'dart:math';
 
+import 'package:advanced_flutter/domain/entities/next_event_player.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class NextEvent {
+  final String groupName;
+  final DateTime date;
+  final List<NextEventPlayer> players;
+
+  NextEvent({
+    required this.groupName,
+    required this.date,
+    required this.players,
+  });
+}
 
 class NextEventLoader {
   final LoadNextEventRepository repository;
 
   NextEventLoader({required this.repository});
 
-  Future<void> call({required String groupId}) async {
-    await repository.loadNextEvent(groupId: groupId);
+  Future<NextEvent> call({required String groupId}) async {
+    return repository.loadNextEvent(groupId: groupId);
   }
 }
 
 abstract class LoadNextEventRepository {
-  Future<void> loadNextEvent({required String groupId});
+  Future<NextEvent> loadNextEvent({required String groupId});
 }
 
 class LoadNextEventMockRepository implements LoadNextEventRepository {
   String? groupId;
   var callsCount = 0;
+  NextEvent? output;
 
   @override
-  Future<void> loadNextEvent({required String groupId}) async {
+  Future<NextEvent> loadNextEvent({required String groupId}) async {
     this.groupId = groupId;
     callsCount++;
+    return output!;
   }
 }
 
@@ -35,6 +50,25 @@ void main() {
   setUp(() {
     groupId = Random().nextInt(1000000).toString();
     repo = LoadNextEventMockRepository();
+    repo.output = NextEvent(
+      groupName: 'any group',
+      date: DateTime.now(),
+      players: [
+        NextEventPlayer(
+          id: '1',
+          name: 'Cristiano Ronaldo',
+          isConfirmed: false,
+          photo: 'https://example.com/photo1.jpg',
+          confirmationDate: DateTime.now(),
+        ),
+        NextEventPlayer(
+          id: '2',
+          name: 'Lionel Messi',
+          isConfirmed: true,
+          position: 'Midfielder',
+        ),
+      ],
+    );
     sut = NextEventLoader(repository: repo);
   });
 
@@ -42,5 +76,30 @@ void main() {
     await sut(groupId: groupId);
     expect(repo.groupId, groupId);
     expect(repo.callsCount, 1);
+  });
+
+  test('should return event data on success', () async {
+    final event = await sut(groupId: groupId);
+    expect(event.groupName, repo.output!.groupName);
+    expect(event.date, repo.output!.date);
+    expect(event.players.length, 2);
+    expect(event.players[0].id, repo.output!.players[0].id);
+    expect(event.players[0].name, repo.output!.players[0].name);
+    expect(event.players[0].initials, isNotEmpty);
+    expect(event.players[0].isConfirmed, repo.output!.players[0].isConfirmed);
+    expect(event.players[0].photo, repo.output!.players[0].photo);
+    expect(
+      event.players[0].confirmationDate,
+      repo.output!.players[0].confirmationDate,
+    );
+    expect(event.players[1].id, repo.output!.players[1].id);
+    expect(event.players[1].name, repo.output!.players[1].name);
+    expect(event.players[1].initials, isNotEmpty);
+    expect(event.players[1].isConfirmed, repo.output!.players[1].isConfirmed);
+    expect(
+      event.players[1].confirmationDate,
+      repo.output!.players[1].confirmationDate,
+    );
+    expect(event.players[1].position, repo.output!.players[1].position);
   });
 }
