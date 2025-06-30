@@ -97,21 +97,28 @@ class HttpClientSpy implements Client {
 }
 
 void main() {
+  late String groupId;
+  late String url;
+  late HttpClientSpy httpClient;
+  late LoadNextEventHttpRepository sut;
+
+  setUpAll(() {
+    url = 'https://example.com/events/:groupId/next_event';
+  });
+
+  setUp(() {
+    groupId = anyString();
+    httpClient = HttpClientSpy();
+    sut = LoadNextEventHttpRepository(httpClient: httpClient, url: url);
+  });
+
   test('should request with correct http method', () async {
-    final groupId = anyString();
-    const url = 'https://example.com/events/:groupId/next_event';
-    final httpClient = HttpClientSpy();
-    final sut = LoadNextEventHttpRepository(httpClient: httpClient, url: url);
     await sut.loadNextEvent(groupId: groupId);
     expect(httpClient.method, 'GET');
     expect(httpClient.callsCount, 1);
   });
 
   test('should request with correct url', () async {
-    final groupId = anyString();
-    const url = 'https://example.com/events/:groupId/next_event';
-    final httpClient = HttpClientSpy();
-    final sut = LoadNextEventHttpRepository(httpClient: httpClient, url: url);
     await sut.loadNextEvent(groupId: groupId);
     expect(httpClient.url, 'https://example.com/events/$groupId/next_event');
   });
