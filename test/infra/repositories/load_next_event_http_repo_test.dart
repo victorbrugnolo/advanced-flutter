@@ -26,6 +26,10 @@ class LoadNextEventHttpRepository implements LoadNextEventRepository {
     final response = await httpClient.get(uri, headers: headers);
     final event = jsonDecode(response.body);
 
+    if (response.statusCode == 400) {
+      throw DomainError.unexpected;
+    }
+
     return NextEvent(
       groupName: event['groupName'],
       date: DateTime.parse(event['date']),
@@ -47,6 +51,8 @@ class LoadNextEventHttpRepository implements LoadNextEventRepository {
     );
   }
 }
+
+enum DomainError { unexpected }
 
 class HttpClientSpy implements Client {
   String? method;
@@ -198,5 +204,11 @@ void main() {
     expect(event.players[1].position, 'Defender');
     expect(event.players[1].photo, 'https://example.com/photo.jpg');
     expect(event.players[1].confirmationDate, DateTime(2025, 6, 29, 11, 00));
+  });
+
+  test('should throw UnexpectedError on 400', () async {
+    httpClient.statusCode = 400;
+    final future = sut.loadNextEvent(groupId: groupId);
+    expect(future, throwsA(DomainError.unexpected));
   });
 }
