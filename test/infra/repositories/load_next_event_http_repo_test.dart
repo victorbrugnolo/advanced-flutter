@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'dart:typed_data';
 
+import 'package:advanced_flutter/domain/entities/domain_error.dart';
 import 'package:advanced_flutter/domain/entities/next_event.dart';
 import 'package:advanced_flutter/domain/entities/next_event_player.dart';
 import 'package:advanced_flutter/domain/repositories/load_next_event_repo.dart';
@@ -56,8 +57,6 @@ class LoadNextEventHttpRepository implements LoadNextEventRepository {
     );
   }
 }
-
-enum DomainError { unexpected, sessionExpired }
 
 class HttpClientSpy implements Client {
   String? method;
