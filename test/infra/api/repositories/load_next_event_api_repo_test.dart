@@ -45,27 +45,8 @@ class HttpGetClientSpy implements HttpGetClient {
   String? url;
   int callsCount = 0;
   Map<String, String>? params;
-  dynamic response = '''
-    {
-        "groupName": "Flamengo",
-        "date": "2025-06-30T10:30",
-        "players": [
-            {
-            "id": "1",
-            "name": "Bruno Henrique",
-            "isConfirmed": true
-            },
-            {
-            "id": "2",
-            "name": "Leo Pereira",
-            "isConfirmed": false,
-            "position": "Defender",
-            "photo": "https://example.com/photo.jpg",
-            "confirmationDate": "2025-06-29T11:00"
-            }
-        ]
-    }
-  ''';
+  dynamic response;
+  Error? error;
 
   @override
   Future<dynamic> get({
@@ -75,6 +56,9 @@ class HttpGetClientSpy implements HttpGetClient {
     this.url = url;
     this.params = params;
     callsCount++;
+
+    if (error != null) throw error!;
+
     return response;
   }
 }
@@ -129,5 +113,12 @@ void main() {
     expect(event.players[1].position, 'Defender');
     expect(event.players[1].photo, 'https://example.com/photo.jpg');
     expect(event.players[1].confirmationDate, DateTime(2025, 6, 29, 11, 00));
+  });
+
+  test('should rethrow on error', () async {
+    final error = Error();
+    httpClient.error = error;
+    final future = sut.loadNextEvent(groupId: groupId);
+    expect(future, throwsA(error));
   });
 }
