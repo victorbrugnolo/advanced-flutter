@@ -12,7 +12,7 @@ class HttpClient {
   Future<void> get({
     required String url,
     Map<String, String>? headers,
-    Map<String, String>? params,
+    Map<String, String?>? params,
   }) async {
     final allHeaders =
         (headers ?? {})..addAll({
@@ -24,8 +24,11 @@ class HttpClient {
     await client.get(uri, headers: allHeaders);
   }
 
-  Uri _buildUri({required String url, Map<String, String>? params}) {
-    params?.forEach((key, value) => url = url.replaceFirst(':$key', value));
+  Uri _buildUri({required String url, Map<String, String?>? params}) {
+    params?.forEach(
+      (key, value) => url = url.replaceFirst(':$key', value ?? ''),
+    );
+    if (url.endsWith("/")) url = url.substring(0, url.length - 1);
     return Uri.parse(url);
   }
 }
@@ -74,6 +77,12 @@ void main() {
       url = 'https://example.com/events/:id/:type';
       await sut.get(url: url, params: {'id': '123', 'type': 'event'});
       expect(client.url, 'https://example.com/events/123/event');
+    });
+
+    test('should request with optional path params', () async {
+      url = 'https://example.com/events/:id/:type';
+      await sut.get(url: url, params: {'id': '123', 'type': null});
+      expect(client.url, 'https://example.com/events/123');
     });
   });
 }
