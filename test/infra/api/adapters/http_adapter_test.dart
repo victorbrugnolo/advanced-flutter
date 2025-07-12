@@ -58,9 +58,12 @@ void main() {
     });
 
     test('should request with correct path params', () async {
-      url = 'https://example.com/events/:id/:type';
-      await sut.get(url: url, params: {'id': '123', 'type': 'event'});
-      expect(client.url, 'https://example.com/events/123/event');
+      url = 'https://example.com/events/:id/:type/:number_of_people';
+      await sut.get(
+        url: url,
+        params: {'id': '123', 'type': 'event', 'number_of_people': 10},
+      );
+      expect(client.url, 'https://example.com/events/123/event/10');
     });
 
     test('should request with optional path params', () async {
