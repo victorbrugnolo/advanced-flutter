@@ -9,13 +9,24 @@ class HttpClient {
 
   HttpClient({required this.client});
 
-  Future<void> get({required String url, Map<String, String>? headers}) async {
+  Future<void> get({
+    required String url,
+    Map<String, String>? headers,
+    Map<String, String>? params,
+  }) async {
     final allHeaders =
         (headers ?? {})..addAll({
           'content-type': 'application/json',
           'accept': 'application/json',
         });
-    await client.get(Uri.parse(url), headers: allHeaders);
+
+    final uri = _buildUri(url: url, params: params);
+    await client.get(uri, headers: allHeaders);
+  }
+
+  Uri _buildUri({required String url, Map<String, String>? params}) {
+    params?.forEach((key, value) => url = url.replaceFirst(':$key', value));
+    return Uri.parse(url);
   }
 }
 
@@ -57,6 +68,12 @@ void main() {
       expect(client.headers?['accept'], 'application/json');
       expect(client.headers?['custom-header'], 'value');
       expect(client.headers?['custom-header-2'], 'value-2');
+    });
+
+    test('should request with correct path params', () async {
+      url = 'https://example.com/events/:id/:type';
+      await sut.get(url: url, params: {'id': '123', 'type': 'event'});
+      expect(client.url, 'https://example.com/events/123/event');
     });
   });
 }
