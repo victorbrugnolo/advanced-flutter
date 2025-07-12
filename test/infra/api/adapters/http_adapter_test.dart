@@ -44,12 +44,17 @@ void main() {
     test('should append headers', () async {
       await sut.get(
         url: url,
-        headers: {'custom-header': 'value', 'custom-header-2': 'value-2'},
+        headers: {
+          'custom-header': 'value',
+          'custom-header-2': 'value-2',
+          'custom-header-3': 123,
+        },
       );
       expect(client.headers?['content-type'], 'application/json');
       expect(client.headers?['accept'], 'application/json');
       expect(client.headers?['custom-header'], 'value');
       expect(client.headers?['custom-header-2'], 'value-2');
+      expect(client.headers?['custom-header-3'], '123');
     });
 
     test('should request with correct path params', () async {
