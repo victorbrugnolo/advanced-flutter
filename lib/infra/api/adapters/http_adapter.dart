@@ -22,7 +22,7 @@ class HttpAdapter implements HttpGetClient {
       _buildUri(url: url, params: params, qs: qs),
       headers: _buildHeaders(headers),
     );
-    return _handleResponse(response);
+    return _handleResponse<T>(response);
   }
 
   T _handleResponse<T>(Response response) {
