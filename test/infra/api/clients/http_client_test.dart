@@ -1,3 +1,4 @@
+import 'package:advanced_flutter/domain/entities/domain_error.dart';
 import 'package:dartx/dartx_io.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart';
@@ -23,7 +24,14 @@ class HttpClient {
         });
 
     final uri = _buildUri(url: url, params: params, qs: qs);
-    await client.get(uri, headers: allHeaders);
+    final response = await client.get(uri, headers: allHeaders);
+
+    switch (response.statusCode) {
+      case 200:
+        break;
+      default:
+        throw DomainError.unexpected;
+    }
   }
 
   Uri _buildUri({
@@ -124,6 +132,12 @@ void main() {
         client.url,
         'https://example.com/events/123/concert/next_event?name=value&city=value2',
       );
+    });
+
+    test('should throw UnexpectedError on 400', () async {
+      client.simulateBadRequestError();
+      final future = sut.get(url: url);
+      expect(future, throwsA(DomainError.unexpected));
     });
   });
 }
