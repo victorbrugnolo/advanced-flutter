@@ -13,6 +13,7 @@ class HttpClient {
     required String url,
     Map<String, String>? headers,
     Map<String, String?>? params,
+    Map<String, String>? qs,
   }) async {
     final allHeaders =
         (headers ?? {})..addAll({
@@ -20,15 +21,24 @@ class HttpClient {
           'accept': 'application/json',
         });
 
-    final uri = _buildUri(url: url, params: params);
+    final uri = _buildUri(url: url, params: params, qs: qs);
     await client.get(uri, headers: allHeaders);
   }
 
-  Uri _buildUri({required String url, Map<String, String?>? params}) {
+  Uri _buildUri({
+    required String url,
+    Map<String, String?>? params,
+    Map<String, String>? qs,
+  }) {
     params?.forEach(
       (key, value) => url = url.replaceFirst(':$key', value ?? ''),
     );
     if (url.endsWith("/")) url = url.substring(0, url.length - 1);
+    if (qs != null) {
+      url += '?';
+      qs.forEach((key, value) => url += '$key=$value&');
+      url = url.substring(0, url.length - 1);
+    }
     return Uri.parse(url);
   }
 }
@@ -89,6 +99,11 @@ void main() {
       url = 'https://example.com/events/:id/:type';
       await sut.get(url: url, params: {'identifier': '123'});
       expect(client.url, url);
+    });
+
+    test('should request with correct query strings', () async {
+      await sut.get(url: url, qs: {"name": "value", "city": "value2"});
+      expect(client.url, '$url?name=value&city=value2');
     });
   });
 }
