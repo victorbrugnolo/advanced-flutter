@@ -105,5 +105,18 @@ void main() {
       await sut.get(url: url, qs: {"name": "value", "city": "value2"});
       expect(client.url, '$url?name=value&city=value2');
     });
+
+    test('should request with correct query strings and path params', () async {
+      url = 'https://example.com/events/:id/:type/next_event';
+      await sut.get(
+        url: url,
+        params: {'id': '123', 'type': 'concert'},
+        qs: {"name": "value", "city": "value2"},
+      );
+      expect(
+        client.url,
+        'https://example.com/events/123/concert/next_event?name=value&city=value2',
+      );
+    });
   });
 }
