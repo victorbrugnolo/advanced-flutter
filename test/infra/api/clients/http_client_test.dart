@@ -37,6 +37,8 @@ class HttpClient {
               ? data.map<Json>((e) => e as Json).toList()
               : data;
         }
+      case 204:
+        return null as T;
       case 401:
         throw DomainError.sessionExpired;
       default:
@@ -229,6 +231,12 @@ void main() {
       expect(data['teams'][0]['country'], 'Brazil');
       expect(data['teams'][1]['groupName'], 'Real Madrid');
       expect(data['teams'][1]['country'], 'Spain');
+    });
+
+    test('should return null on 204', () async {
+      client.simulateNoContent();
+      final data = await sut.get(url: url);
+      expect(data, isNull);
     });
   });
 }
