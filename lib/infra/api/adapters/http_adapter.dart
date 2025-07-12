@@ -16,7 +16,7 @@ final class HttpAdapter implements HttpGetClient {
     required String url,
     Json? headers,
     Json? params,
-    Map<String, String>? qs,
+    Json? qs,
   }) async {
     final response = await client.get(
       _buildUri(url: url, params: params, qs: qs),
@@ -43,7 +43,7 @@ final class HttpAdapter implements HttpGetClient {
     }
   }
 
-  Uri _buildUri({required String url, Json? params, Map<String, String>? qs}) {
+  Uri _buildUri({required String url, Json? params, Json? qs}) {
     url =
         params?.keys
             .fold(

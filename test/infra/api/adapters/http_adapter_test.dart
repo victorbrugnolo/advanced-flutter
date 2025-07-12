@@ -79,8 +79,11 @@ void main() {
     });
 
     test('should request with correct query strings', () async {
-      await sut.get(url: url, qs: {"name": "value", "city": "value2"});
-      expect(client.url, '$url?name=value&city=value2');
+      await sut.get(
+        url: url,
+        qs: {"name": "value", "city": "value2", "age": 30},
+      );
+      expect(client.url, '$url?name=value&city=value2&age=30');
     });
 
     test('should request with correct query strings and path params', () async {
