@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:advanced_flutter/domain/entities/domain_error.dart';
+import 'package:advanced_flutter/infra/types/json.dart';
 import 'package:dartx/dartx_io.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart';
@@ -30,7 +31,12 @@ class HttpClient {
 
     switch (response.statusCode) {
       case 200:
-        return jsonDecode(response.body);
+        {
+          final data = jsonDecode(response.body);
+          return (T == JsonArray)
+              ? data.map<Json>((e) => e as Json).toList()
+              : data;
+        }
       case 401:
         throw DomainError.sessionExpired;
       default:
@@ -174,10 +180,30 @@ void main() {
       expect(future, throwsA(DomainError.unexpected));
     });
 
-    test('should return NextEvent on 200', () async {
-      final data = await sut.get(url: url);
+    test('should return a Map', () async {
+      final data = await sut.get<Json>(url: url);
       expect(data['groupName'], 'Flamengo');
       expect(data['country'], 'Brazil');
+    });
+
+    test('should return a List', () async {
+      client.responseJson = '''
+        [
+            {
+                "groupName": "Flamengo",
+                "country": "Brazil"
+            },
+            {
+                "groupName": "Real Madrid",
+                "country": "Spain"
+            }
+        ]
+    ''';
+      final data = await sut.get<JsonArray>(url: url);
+      expect(data[0]['groupName'], 'Flamengo');
+      expect(data[0]['country'], 'Brazil');
+      expect(data[1]['groupName'], 'Real Madrid');
+      expect(data[1]['country'], 'Spain');
     });
   });
 }
