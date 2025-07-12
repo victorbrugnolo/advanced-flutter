@@ -198,12 +198,37 @@ void main() {
                 "country": "Spain"
             }
         ]
-    ''';
+        ''';
       final data = await sut.get<JsonArray>(url: url);
       expect(data[0]['groupName'], 'Flamengo');
       expect(data[0]['country'], 'Brazil');
       expect(data[1]['groupName'], 'Real Madrid');
       expect(data[1]['country'], 'Spain');
+    });
+
+    test('should return a map with list', () async {
+      client.responseJson = '''
+        {
+            "league": "Club World Cup",
+            "teams":  [
+                    {
+                        "groupName": "Flamengo",
+                        "country": "Brazil"
+                    },
+                    {
+                        "groupName": "Real Madrid",
+                        "country": "Spain"
+                    }
+                ]
+
+        }
+        ''';
+      final data = await sut.get<Json>(url: url);
+      expect(data['league'], 'Club World Cup');
+      expect(data['teams'][0]['groupName'], 'Flamengo');
+      expect(data['teams'][0]['country'], 'Brazil');
+      expect(data['teams'][1]['groupName'], 'Real Madrid');
+      expect(data['teams'][1]['country'], 'Spain');
     });
   });
 }
