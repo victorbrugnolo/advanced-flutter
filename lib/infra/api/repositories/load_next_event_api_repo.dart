@@ -19,6 +19,6 @@ final class LoadNextEventApiRepository implements LoadNextEventRepository {
       url: url,
       params: {"groupId": groupId},
     );
-    return NextEventMapper.toObject(event);
+    return NextEventMapper().toObject(event);
   }
 }
