@@ -84,5 +84,11 @@ void main() {
       await sut.get(url: url, params: {'id': '123', 'type': null});
       expect(client.url, 'https://example.com/events/123');
     });
+
+    test('should request with invalid path params', () async {
+      url = 'https://example.com/events/:id/:type';
+      await sut.get(url: url, params: {'identifier': '123'});
+      expect(client.url, url);
+    });
   });
 }
